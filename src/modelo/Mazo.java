@@ -1,0 +1,144 @@
+package modelo;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Mazo {
+
+    public static final int TAMANO = 20;
+    public static final int MAX_COPIAS = 2;
+    public static final int MIN_BASICOS = 6;
+    public static final int MANO_INICIAL = 5;
+    public static final int MIN_TIPOS_ENERGIA = 1;
+    public static final int MAX_TIPOS_ENERGIA = 3;
+
+    private List<Carta> composicion;
+    private List<Carta> cartas;
+    private List<TipoEnergia> tiposEnergia = new ArrayList<>();
+
+    public Mazo(List<Carta> cartas, List<TipoEnergia> tiposDeEnergias) {
+        if (cartas == null || !cumpleReglas(cartas)) {
+            throw new IllegalArgumentException("Mazo invalido: debe tener " + TAMANO
+                + " cartas, maximo " + MAX_COPIAS + " copias por carta y minimo "
+                + MIN_BASICOS + " Pokemon basicos.");
+        }
+        this.composicion = new ArrayList<>(cartas);
+        this.cartas = new ArrayList<>(cartas);
+
+        if (!tiposEnergiaValido(tiposDeEnergias)) {
+        this.tiposEnergia = tiposPorDefecto(cartas);
+        } else{
+            this.tiposEnergia = new ArrayList<>(tiposDeEnergias);
+        }
+    }
+
+    public boolean esValido() {
+        return cumpleReglas(this.composicion);
+    }
+
+    private static boolean cumpleReglas(List<Carta> lista) {
+        if (lista.size() != TAMANO) {
+            return false;
+        }
+        Map<String, Integer> copias = new HashMap<>();
+        int basicos = 0;
+        for (Carta c : lista) {
+            if (c == null) {
+                return false;
+            }
+            int cantidad = copias.getOrDefault(c.getNombre(), 0) + 1;
+            if (cantidad > MAX_COPIAS) {
+                return false;
+            }
+            copias.put(c.getNombre(), cantidad);
+            if (c.esPokemonBasico()) {
+                basicos++;
+            }
+        }
+        return basicos >= MIN_BASICOS;
+    }
+
+    public void barajar() {
+        Collections.shuffle(this.cartas);
+    }
+
+    
+    public List<Carta> robarManoInicial() {
+        if (this.cartas.size() != TAMANO) {
+            return new ArrayList<>();
+        }
+        List<Carta> mano = new ArrayList<>();
+        do {
+            this.cartas.addAll(mano);
+            mano.clear();
+            barajar();
+            for (int i = 0; i < MANO_INICIAL; i++) {
+                mano.add(robar());
+            }
+        } while (!tieneBasico(mano));
+        return mano;
+    }
+
+    private boolean tieneBasico(List<Carta> mano) {
+        for (Carta c : mano) {
+            if (c.esPokemonBasico()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Carta robar() {
+        if (this.cartas.isEmpty()) {
+            return null;
+        }
+        return this.cartas.remove(this.cartas.size() - 1);
+    }
+
+    public int getCantidadCartas() {
+        return this.cartas.size();
+    }
+
+    public List<Carta> getCartas() {
+    return cartas;
+    }
+
+    private static boolean tiposEnergiaValido(List<TipoEnergia> tipos){
+        if(tipos == null){
+            return false;
+        }
+        if(tipos.size() < MIN_TIPOS_ENERGIA
+        || tipos.size() > MAX_TIPOS_ENERGIA){
+            return false;
+        }
+        for( TipoEnergia tipo : tipos){
+            if (tipo == null || tipo == TipoEnergia.INCOLORO){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public List<TipoEnergia> getTiposEnergia(){
+        return new ArrayList<>(this.tiposEnergia);
+    }
+
+    private static List<TipoEnergia> tiposPorDefecto(List<Carta> cartas){
+        List<TipoEnergia> tipos = new ArrayList<>();
+        for (Carta carta : cartas){
+            if(tipos.size() < MAX_TIPOS_ENERGIA && carta instanceof Pokemon){
+                Pokemon pokemonCarta = (Pokemon)carta;
+                TipoEnergia tipo = pokemonCarta.getTipo();
+                if(tipo != null && tipo != TipoEnergia.INCOLORO && !tipos.contains(tipo)){
+                    tipos.add(tipo);
+                }
+            }
+        }
+        if (tipos.isEmpty()) {
+        tipos.add(TipoEnergia.FUEGO);
+        }
+        return tipos;
+    }
+}
