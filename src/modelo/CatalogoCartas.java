@@ -1,10 +1,11 @@
 package modelo;
 import java.util.ArrayList;
 import java.util.List;
+import modelo.excepciones.MazoInvalidoException;
 
 public class CatalogoCartas {
 
-    public Mazo crearMazoPredefinido(int opcion) {
+    public Mazo crearMazoPredefinido(int opcion) throws MazoInvalidoException {
         List<TipoEnergia> tipoEnergia = new ArrayList<>();
 
         if (opcion == 1) {

@@ -6,6 +6,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import modelo.excepciones.MazoInvalidoException;
 
 public class Mazo {
 
@@ -21,9 +22,9 @@ public class Mazo {
     private Deque<Carta> cartas;
     private List<TipoEnergia> tiposEnergia = new ArrayList<>();
 
-    public Mazo(List<Carta> cartas, List<TipoEnergia> tiposDeEnergias) {
+    public Mazo(List<Carta> cartas, List<TipoEnergia> tiposDeEnergias) throws MazoInvalidoException {
         if (cartas == null || !cumpleReglas(cartas)) {
-            throw new IllegalArgumentException("Mazo invalido: debe tener " + TAMANO
+            throw new MazoInvalidoException("Mazo inválido: debe tener " + TAMANO
                 + " cartas, maximo " + MAX_COPIAS + " copias por carta y minimo "
                 + MIN_BASICOS + " Pokemon basicos.");
         }
