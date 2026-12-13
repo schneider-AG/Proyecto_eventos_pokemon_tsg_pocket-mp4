@@ -1,6 +1,4 @@
 package modelo;
-import java.util.List;
-
 public class PokeBall extends Objeto {
 
     public PokeBall() {
@@ -24,25 +22,12 @@ public String Activar(Jugador jugador, Pokemon objetivo) {
         return "No puedes activar " + getNombre() + " en este momento.";
     }
 
-    List<Carta> cartas =
-        jugador.getMazo().getCartas();
-
-    for (int i = 0; i < cartas.size(); i++) {
-
-        Carta carta = cartas.get(i);
-
-        if (carta.esPokemonBasico()) {
-
-            jugador.getMano().add(carta);
-
-            cartas.remove(i);
-
-            jugador.getMazo().barajar();
-
-            return null;
-        }
+    Carta carta = jugador.getMazo().extraerPokemonBasico();
+    if (carta == null) {
+        return "No se encontro una carta basica.";
     }
-
-    return "No se encontro una carta basica.";
+    jugador.getMano().add(carta);
+    jugador.getMazo().barajar();
+    return null;
 }
 }

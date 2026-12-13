@@ -7,6 +7,9 @@ import modelo.MotorJuego;
 import modelo.Jugador;
 import modelo.Mazo;
 import modelo.ZonaEnergia;
+import modelo.excepciones.AccionNoPermitidaException;
+import modelo.excepciones.EstadoJuegoInvalidoException;
+import modelo.excepciones.MazoInvalidoException;
 import vista.VistaJuego;
 
 /** Coordina las acciones del usuario y comunica a la vista snapshots de lectura. */
@@ -41,6 +44,12 @@ public class ControladorJuego {
                 vista.mostrarError("No se pudo iniciar la partida.");
                 return;
             }
+        } catch (MazoInvalidoException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
+        } catch (EstadoJuegoInvalidoException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
         } catch (IllegalArgumentException ex) {
             vista.mostrarError(ex.getMessage());
             return;
@@ -122,7 +131,16 @@ public class ControladorJuego {
 
     public void atacar(int indiceAtaque) {
         if (!accionesDisponibles()) return;
-        String resultado = juego.atacar(indiceAtaque);
+        String resultado;
+        try {
+            resultado = juego.atacar(indiceAtaque);
+        } catch (AccionNoPermitidaException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
+        } catch (EstadoJuegoInvalidoException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
+        }
         if (resultado != null && !"FIN_PARTIDA".equals(resultado)) { vista.mostrarError(resultado); return; }
         vista.mostrarMensaje("Ataque realizado.");
         actualizarVista();

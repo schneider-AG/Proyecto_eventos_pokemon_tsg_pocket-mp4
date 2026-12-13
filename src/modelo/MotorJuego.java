@@ -2,6 +2,8 @@
 package modelo;
 import java.util.ArrayList;
 import java.util.List;
+import modelo.excepciones.AccionNoPermitidaException;
+import modelo.excepciones.EstadoJuegoInvalidoException;
 
 public class MotorJuego {
 
@@ -20,8 +22,10 @@ public class MotorJuego {
     public MotorJuego(
         Jugador jugador1,
         Jugador jugador2
-    ) {
-
+    ) throws EstadoJuegoInvalidoException {
+        if (jugador1 == null || jugador2 == null || jugador1 == jugador2) {
+            throw new EstadoJuegoInvalidoException("La partida requiere dos jugadores distintos y válidos.");
+        }
         this.jugador1 = jugador1;
         this.jugador2 = jugador2;
         this.turno = 1;
@@ -256,18 +260,20 @@ public String retirar(Pokemon elegidoBanca) {
     return null;
 }
 
-    public String atacar(int indiceAtaque){
-        if (partidaTerminada) return "La partida ya termino.";
+    public String atacar(int indiceAtaque) throws AccionNoPermitidaException, EstadoJuegoInvalidoException {
+        if (partidaTerminada) throw new EstadoJuegoInvalidoException("La partida ya terminó.");
         Pokemon activo = jugadorActual().getCampo().getPokemonActivo();
-        if (activo == null || indiceAtaque < 0 || indiceAtaque >= activo.getAtaques().size()) return "Ataque no válido.";
+        if (activo == null || indiceAtaque < 0 || indiceAtaque >= activo.getAtaques().size())
+            throw new AccionNoPermitidaException("Ataque no válido: no hay Pokémon activo o el índice no existe.");
         if(esPrimerTurno()){
-            return "No se puede atacar en el primer turno.";
+            throw new AccionNoPermitidaException("No se puede atacar en el primer turno.");
         }
         Ataque ataque = activo.getAtaques().get(indiceAtaque);
-        if (!puedeAtacar(ataque)) return "No fue posible atacar (revisa tus energías o el estado del turno).";
+        if (!puedeAtacar(ataque))
+            throw new AccionNoPermitidaException("No fue posible atacar: revisa tus energías o el estado del turno.");
         boolean resultado = jugadorActual().atacar(ataque, jugadorRival());
         if (!resultado) {
-            return "No fue posible atacar (revisa tus energías).";
+            throw new AccionNoPermitidaException("No fue posible realizar el ataque; revisa las energías disponibles.");
         }
 
         ultimoEvento = "" + activo.getNombre() + " usó " + ataque.getNombre();
