@@ -1,6 +1,8 @@
 package modelo;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +17,8 @@ public class Mazo {
     public static final int MAX_TIPOS_ENERGIA = 3;
 
     private List<Carta> composicion;
-    private List<Carta> cartas;
+    // ArrayDeque funciona como pila: robar y devolver cartas a la cima es O(1).
+    private Deque<Carta> cartas;
     private List<TipoEnergia> tiposEnergia = new ArrayList<>();
 
     public Mazo(List<Carta> cartas, List<TipoEnergia> tiposDeEnergias) {
@@ -25,7 +28,7 @@ public class Mazo {
                 + MIN_BASICOS + " Pokemon basicos.");
         }
         this.composicion = new ArrayList<>(cartas);
-        this.cartas = new ArrayList<>(cartas);
+        this.cartas = new ArrayDeque<>(cartas);
 
         if (!tiposEnergiaValido(tiposDeEnergias)) {
         this.tiposEnergia = tiposPorDefecto(cartas);
@@ -42,6 +45,7 @@ public class Mazo {
         if (lista.size() != TAMANO) {
             return false;
         }
+        // El mapa cuenta copias por nombre en O(1), sin recorrer conteos previos.
         Map<String, Integer> copias = new HashMap<>();
         int basicos = 0;
         for (Carta c : lista) {
@@ -61,7 +65,10 @@ public class Mazo {
     }
 
     public void barajar() {
-        Collections.shuffle(this.cartas);
+        List<Carta> paraBarajar = new ArrayList<>(this.cartas);
+        Collections.shuffle(paraBarajar);
+        this.cartas.clear();
+        this.cartas.addAll(paraBarajar);
     }
 
     
@@ -94,7 +101,7 @@ public class Mazo {
         if (this.cartas.isEmpty()) {
             return null;
         }
-        return this.cartas.remove(this.cartas.size() - 1);
+        return this.cartas.removeLast();
     }
 
     public int getCantidadCartas() {
@@ -102,7 +109,20 @@ public class Mazo {
     }
 
     public List<Carta> getCartas() {
-    return cartas;
+        return new ArrayList<>(cartas);
+    }
+
+    /** Extrae el primer Pokémon básico encontrado, como necesita la Poké Ball. */
+    public Carta extraerPokemonBasico() {
+        var iterador = cartas.iterator();
+        while (iterador.hasNext()) {
+            Carta carta = iterador.next();
+            if (carta.esPokemonBasico()) {
+                iterador.remove();
+                return carta;
+            }
+        }
+        return null;
     }
 
     private static boolean tiposEnergiaValido(List<TipoEnergia> tipos){
