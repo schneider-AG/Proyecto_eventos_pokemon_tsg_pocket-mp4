@@ -36,7 +36,8 @@ public class ConfiguracionPartida extends JFrame {
         "Selecciona un mazo",
         "Fuego / Agua",
         "Eléctrico / Psíquico",
-        "Campeones"
+        "Campeones",
+        "Mazo personalizado"
     };
 
     private final JTextField nombreJugador1 = new JTextField();
@@ -100,8 +101,19 @@ public class ConfiguracionPartida extends JFrame {
         cargar.addActionListener(evento -> cargarPartida());
         getRootPane().setDefaultButton(cargar);
 
+        JButton editar = new JButton("Editar mazo");
+        editar.setFont(new Font("SansSerif", Font.BOLD, 16));
+        editar.setForeground(Color.WHITE);
+        editar.setBackground(ACENTO);
+        editar.setBorder(BorderFactory.createEmptyBorder(13, 34, 13, 34));
+        editar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        editar.setFocusPainted(false);
+        editar.addActionListener(evento -> new EditorMazo(controlador, this).setVisible(true));
+        getRootPane().setDefaultButton(editar);
+
         JPanel pie = new JPanel();
         pie.setOpaque(false);
+        pie.add(editar);
         pie.add(comenzar);
         pie.add(cargar);
         contenido.add(pie, BorderLayout.SOUTH);
