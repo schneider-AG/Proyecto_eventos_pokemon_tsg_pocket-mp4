@@ -153,6 +153,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         filaJugador.setOpaque(false);
         filaJugador.add(jLabel18, BorderLayout.CENTER);
         filaJugador.add(btnRendirse, BorderLayout.EAST);
+        filaJugador.add(btnGuardar, BorderLayout.EAST);
 
         inferior.add(filaJugador);
         return columna;
@@ -354,7 +355,6 @@ public class VistaGUI extends JFrame implements VistaJuego {
         controlador.rendirse();
     }
 }
-
     private final MouseAdapter mostrarCarta = new MouseAdapter() {
         @Override
         public void mouseEntered(MouseEvent e) {
@@ -434,6 +434,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         jLabel19 = new JLabel();
         jLabel20 = new JLabel();
         jPanel13 = new JPanel();
+        btnGuardar = new JButton();
 
         panelVistaPrevia = new PanelPopup();
         JPanel vistaPrevia = panelVistaPrevia.getPanel();
@@ -564,6 +565,8 @@ public class VistaGUI extends JFrame implements VistaJuego {
         btnRendirse.setMargin(new Insets(2, 8, 2, 8));
         btnRendirse.setFocusable(false);
 
+        btnGuardar.setText("Guardar");
+
         jPanel15.setVisible(false);
         jPanel16.setVisible(false);
         jPanel18.setVisible(false);
@@ -651,12 +654,14 @@ public class VistaGUI extends JFrame implements VistaJuego {
     private PanelPopup panelInformacion;
     private JButton btnRendirse;
     private PanelPopup panelVistaPrevia;
+    private JButton btnGuardar;
     // End of variables declaration
 
 
     public void registrarEvento(String mensaje) {
         jTextArea1.append(mensaje + "\n");
     }
+
 
     private void pasarTurno(){
         eligiendoRetirada = false;
@@ -942,6 +947,7 @@ private void conectarEventos() {
     jLabel19.addMouseListener(clicEnergia);
     jButton1.addActionListener(e -> pasarTurno());
     btnRendirse.addActionListener(e -> rendirse());
+    btnGuardar.addActionListener(e -> controlador.guardarPartida());
     panelInformacion.getBttnAtaque1().addActionListener(e -> ejecutarAtaque(0));
     panelInformacion.getBttnAtaque2().addActionListener(e -> ejecutarAtaque(1));
     panelInformacion.getBttnRetirar().addActionListener(e -> iniciarRetirada());

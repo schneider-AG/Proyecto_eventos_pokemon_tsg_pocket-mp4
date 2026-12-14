@@ -8,8 +8,14 @@ import modelo.Jugador;
 import modelo.Mazo;
 import modelo.ZonaEnergia;
 import modelo.excepciones.AccionNoPermitidaException;
+import modelo.excepciones.ArchivoCorruptoException;
+import modelo.excepciones.ArchivoNoEncontradoException;
+import modelo.excepciones.CartaDesconocidaException;
 import modelo.excepciones.EstadoJuegoInvalidoException;
 import modelo.excepciones.MazoInvalidoException;
+import modelo.excepciones.PersistenciaException;
+import persistencia.PersistenciaPartida;
+import persistencia.Cargar;
 import vista.VistaJuego;
 
 /** Coordina las acciones del usuario y comunica a la vista snapshots de lectura. */
@@ -55,6 +61,45 @@ public class ControladorJuego {
             return;
         }
         actualizarVista();
+    }
+
+    public void guardarPartida() {
+    if (juego == null) {
+        vista.mostrarError("No hay una partida en curso para guardar.");
+        return;
+    }
+    try {
+        new PersistenciaPartida().guardar(juego);
+        vista.mostrarMensaje("Partida guardada.");
+    } catch (PersistenciaException ex) {
+        vista.mostrarError(ex.getMessage());
+    }
+}
+
+    public void cargarPartida() {
+        MotorJuego cargado;                       // variable local
+        try {
+            cargado = new Cargar().cargar();
+        } catch (ArchivoNoEncontradoException ex) {
+            vista.mostrarError("No hay ninguna partida guardada.");
+            return;
+        } catch (ArchivoCorruptoException ex) {
+            vista.mostrarError("El archivo está dañado: " + ex.getMessage());
+            return;
+        } catch (CartaDesconocidaException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
+        } catch (PersistenciaException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
+        } catch (MazoInvalidoException | EstadoJuegoInvalidoException ex) {
+            vista.mostrarError("La partida guardada es inconsistente: " + ex.getMessage());
+            return;
+        }
+        juego = cargado;                          // solo si todo salió bien
+        finAnunciado = false;
+        actualizarVista();
+        if (juego.debeReemplazarActivo()) vista.solicitarReemplazoActivo();
     }
 
     public void actualizarVista() {

@@ -43,17 +43,17 @@ public class CampoDeBatalla {
     }
 
     public boolean reemplazar(Pokemon viejo, Pokemon nuevo) {
-    if (viejo == null || nuevo == null) return false;
-    if (pokemonActivo == viejo) {
-        pokemonActivo = nuevo;
-        return true;
+        if (viejo == null || nuevo == null) return false;
+        if (pokemonActivo == viejo) {
+            pokemonActivo = nuevo;
+            return true;
+        }
+        int i = banco.indexOf(viejo);
+        if (i >= 0){
+            banco.set(i, nuevo);
+            return true;
+        }
+        return false;
     }
-    int i = banco.indexOf(viejo);
-    if (i >= 0){
-        banco.set(i, nuevo);
-        return true;
-    }
-    return false;
-}
 
 }
