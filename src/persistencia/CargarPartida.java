@@ -24,7 +24,7 @@ import modelo.excepciones.MazoInvalidoException;
 import modelo.excepciones.PersistenciaException;
 
 
-public class Cargar{
+public class CargarPartida{
     
     private List<String> lineas;
     private int pos;

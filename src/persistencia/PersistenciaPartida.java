@@ -12,8 +12,6 @@ import modelo.Pokemon;
 import modelo.TipoEnergia;
 import modelo.Carta;
 import modelo.Jugador;
-import modelo.excepciones.EstadoJuegoInvalidoException;
-import modelo.excepciones.MazoInvalidoException;
 import modelo.excepciones.PersistenciaException;
 
 public class PersistenciaPartida {
