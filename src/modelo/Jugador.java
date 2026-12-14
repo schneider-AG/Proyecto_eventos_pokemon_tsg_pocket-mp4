@@ -2,6 +2,8 @@ package modelo;
 import java.util.ArrayList;
 import java.util.List;
 
+import modelo.excepciones.EstadoJuegoInvalidoException;
+
 public class Jugador {
 
     public static final int PUNTOS_PARA_GANAR = 3;
@@ -265,7 +267,7 @@ public boolean promoverDeBanca(Pokemon elegido) {
         return this.campo.getBanco().contains(pokemon);
     }
 
-     public String validarEleccion(Carta carta){
+    public String validarEleccion(Carta carta){
         if(carta == null || !mano.contains(carta)){
             return "Esa carta no esta en tu mano";
         }
@@ -355,6 +357,22 @@ public boolean promoverDeBanca(Pokemon elegido) {
         return this.yaAtacoEsteTurno;
     }
 
+    
+    public boolean isPuedeAtacarEsteTurno() {
+        return puedeAtacarEsteTurno;
+    }
+
+
+    public int getTurnoGlobal() {
+        return turnoGlobal;
+    }
+
+
+    public boolean isTurboVelocidadUsadoEsteTurno() {
+        return turboVelocidadUsadoEsteTurno;
+    }
+
+
     public String validarRetirada() {
         if (isYaRetiroEsteTurno()) {
             return "Ya retiraste un Pokémon en este turno.";
@@ -428,6 +446,47 @@ public boolean promoverDeBanca(Pokemon elegido) {
         return "Tu banco está lleno";
     }
     return null;
+    }
+    
+    public void restaurarContadores(int premios, int turnosJugados, int turnoGlobal)
+    throws EstadoJuegoInvalidoException {
+        if (premios < 0 || premios > PUNTOS_PARA_GANAR + 1) {
+            throw new EstadoJuegoInvalidoException("Puntos de premio inválidos para " + nombre + ".");
+        }
+        if (turnosJugados < 0 || turnoGlobal < 0) {
+            throw new EstadoJuegoInvalidoException("Contadores de turno inválidos para " + nombre + ".");
+        }
+        this.puntosPremio = premios;
+        this.turnosJugados = turnosJugados;
+        this.turnoGlobal = turnoGlobal;
+    }
+
+    public void restaurarBanderas(boolean puedeAtacar, boolean yaAtaco, boolean yaRetiro,
+            boolean soporteUsado, boolean turboUsado, boolean energiaUsada, boolean turboVelocidadUsadoEsteTurno) {
+        this.puedeAtacarEsteTurno = puedeAtacar;
+        this.yaAtacoEsteTurno = yaAtaco;
+        this.yaRetiroEsteTurno = yaRetiro;
+        this.soporteUsadoEsteTurno = soporteUsado;
+        this.turboVelocidadUsadoEsteTurno = turboUsado;
+        this.energiaUsadaEsteTurno = energiaUsada;
+        this.turboVelocidadUsadoEsteTurno = turboVelocidadUsadoEsteTurno;
+    }
+
+    public void restaurarMano(List<Carta> cartas) throws EstadoJuegoInvalidoException {
+        if (cartas == null) {
+    throw new EstadoJuegoInvalidoException("La mano de " + nombre + " es null.");
+        }
+        if (cartas.size() > MAX_CARTAS) {
+            throw new EstadoJuegoInvalidoException("La mano de " + nombre + " tiene "
+                + cartas.size() + " cartas (máximo " + MAX_CARTAS + ").");
+        }
+        for (Carta c : cartas) {
+            if (c == null) {
+                throw new EstadoJuegoInvalidoException("La mano de " + nombre + " tiene una carta vacía.");
+            }
+        }
+        this.mano.clear();
+        this.mano.addAll(cartas);
     }
 
 }

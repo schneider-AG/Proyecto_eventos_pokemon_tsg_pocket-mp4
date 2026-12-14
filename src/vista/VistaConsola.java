@@ -39,7 +39,7 @@ public final class VistaConsola implements VistaJuego {
         controlador.iniciarPartida(nombre1, mazo1, nombre2, mazo2);
         while (partidaEnCurso && entrada.hasNextLine()) {
             mostrarMenuAcciones();
-            int accion = leerEntero("Acción: ", 0, 6);
+            int accion = leerEntero("Acción: ", 0, 8);
             if (accion <= 0) return;
             ejecutarAccion(accion);
         }
@@ -55,7 +55,7 @@ public final class VistaConsola implements VistaJuego {
     }
 
     private void mostrarMenuAcciones() {
-        System.out.println("\nAcciones: 1 jugar carta | 2 unir energía | 3 atacar | 4 retirar | 5 pasar turno | 6 rendirse | 0 salir");
+        System.out.println("\nAcciones: 1 jugar carta | 2 unir energía | 3 atacar | 4 retirar | 5 pasar turno | 6 rendirse | 7 Guardar | 8 Cargar |0 salir");
         if (estado != null) System.out.println("Acciones que permite el modelo: " + estado.getAccionesDisponibles());
     }
 
@@ -67,6 +67,8 @@ public final class VistaConsola implements VistaJuego {
             case 4 -> retirar();
             case 5 -> controlador.pasarTurno();
             case 6 -> controlador.rendirse();
+            case 7 -> controlador.guardarPartida();
+            case 8 -> controlador.cargarPartida();
             default -> mostrarError("Acción inválida.");
         }
     }

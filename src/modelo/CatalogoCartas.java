@@ -1,9 +1,22 @@
 package modelo;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import modelo.excepciones.CartaDesconocidaException;
 import modelo.excepciones.MazoInvalidoException;
 
 public class CatalogoCartas {
+
+    private final Map<String, Supplier<Carta>> fabricas = new HashMap<>();
+
+
+    public Carta crearCartaPorNombre(String nombre) throws CartaDesconocidaException {
+        Supplier<Carta> fabrica = fabricas.get(nombre);
+        if (fabrica == null) throw new CartaDesconocidaException("Carta desconocida: '" + nombre + "'.");
+        return fabrica.get();
+    }
 
     public Mazo crearMazoPredefinido(int opcion) throws MazoInvalidoException {
         List<TipoEnergia> tipoEnergia = new ArrayList<>();
@@ -93,6 +106,43 @@ public class CatalogoCartas {
     cartas.add(new TurboVelocidad());
     return cartas;
 }
+
+    public Carta crearCarta(String nombre) throws CartaDesconocidaException {
+        if (nombre == null || nombre.isBlank()) {
+            throw new CartaDesconocidaException("El nombre de la carta está vacío.");
+        }
+        return switch (nombre) {
+            // Pokémon básicos
+            case "Charmander"  -> crearCharmander();
+            case "Squirtle"    -> crearSquirtle();
+            case "Magikarp"    -> crearMagikarp();
+            case "Pikachu"     -> crearPikachu();
+            case "Jigglypuff"  -> crearJigglypuff();
+            case "Snorlax"     -> crearSnorlax();
+            // Pokémon ex
+            case "Moltres ex"  -> crearMoltresEx();
+            case "Articuno ex" -> crearArticunoEx();
+            case "Mewtwo ex"   -> crearMewtwoEx();
+            case "Zapdos ex"   -> crearZapdosEx();
+            // Fase 1
+            case "Charmeleon"  -> crearCharmeleon();
+            case "Wartortle"   -> crearWartortle();
+            case "Gyarados"    -> crearGyarados();
+            case "Raichu"      -> crearRaichu();
+            case "Wigglytuff"  -> crearWigglytuff();
+            // Fase 2
+            case "Charizard"   -> crearCharizard();
+            case "Blastoise"   -> crearBlastoise();
+            // Entrenadores
+            case "Poke Ball"                  -> new PokeBall();
+            case "Investigacion del Profesor" -> new InvestigacionDelProfesor();
+            case "Pocion"                     -> new Pocion();
+            case "Misty"                      -> new Misty();
+            case "Turbo Velocidad"            -> new TurboVelocidad();
+            default -> throw new CartaDesconocidaException(
+                "La carta '" + nombre + "' no existe en el catálogo.");
+        };
+    }
 
 private PokemonFase1 crearRaichu() {
     PokemonFase1 p = new PokemonFase1(

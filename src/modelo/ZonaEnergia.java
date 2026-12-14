@@ -50,4 +50,8 @@ public class ZonaEnergia {
         return random;
     }
 
+    public void restaurarEnergiaActual(TipoEnergia energia) {
+        this.energiaActual = energia;
+    }
+
 }

@@ -1,0 +1,4 @@
+MAZO v1
+nombre=Mazo personalizado
+energias=FUEGO,AGUA
+cartas=Charmander,Charmeleon,Squirtle,Wartortle,Magikarp,Poke Ball,Charmander,Charmeleon,Squirtle,Wartortle,Magikarp,Poke Ball,Charizard,Blastoise,Gyarados,Moltres ex,Investigacion del Profesor,Pocion,Misty,Turbo Velocidad

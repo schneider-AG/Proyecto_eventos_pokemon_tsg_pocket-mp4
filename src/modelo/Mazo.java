@@ -21,6 +21,17 @@ public class Mazo {
     // ArrayDeque funciona como pila: robar y devolver cartas a la cima es O(1).
     private Deque<Carta> cartas;
     private List<TipoEnergia> tiposEnergia = new ArrayList<>();
+    private String nombre = "Mazo personalizado";
+
+    public String getNombre() { return nombre; }
+
+    public void setNombre(String nombre) {
+        if (nombre != null && !nombre.isBlank()) this.nombre = nombre.trim();
+    }
+
+    public List<Carta> getComposicion(){ 
+        return new ArrayList<>(composicion);
+    }
 
     public Mazo(List<Carta> cartas, List<TipoEnergia> tiposDeEnergias) throws MazoInvalidoException {
         if (cartas == null || !cumpleReglas(cartas)) {
@@ -161,5 +172,13 @@ public class Mazo {
         tipos.add(TipoEnergia.FUEGO);
         }
         return tipos;
+    }
+
+    public static Mazo restaurar(List<Carta> composicion, List<Carta> restantes, List<TipoEnergia> tipos)
+        throws MazoInvalidoException {
+        Mazo m = new Mazo(composicion, tipos);   // valida reglas
+        m.cartas.clear();
+        m.cartas.addAll(restantes);              // en el orden guardado, la cima queda al final
+        return m;
     }
 }

@@ -89,11 +89,21 @@ public class ConfiguracionPartida extends JFrame {
         comenzar.setBorder(BorderFactory.createEmptyBorder(13, 34, 13, 34));
         comenzar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         comenzar.addActionListener(evento -> comenzarPartida());
-        getRootPane().setDefaultButton(comenzar);
+
+        JButton cargar = new JButton("Cargar partida");
+        cargar.setFont(new Font("SansSerif", Font.BOLD, 16));
+        cargar.setForeground(Color.WHITE);
+        cargar.setBackground(ACENTO);
+        cargar.setFocusPainted(false);
+        cargar.setBorder(BorderFactory.createEmptyBorder(13, 34, 13, 34));
+        cargar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        cargar.addActionListener(evento -> cargarPartida());
+        getRootPane().setDefaultButton(cargar);
 
         JPanel pie = new JPanel();
         pie.setOpaque(false);
         pie.add(comenzar);
+        pie.add(cargar);
         contenido.add(pie, BorderLayout.SOUTH);
         return contenido;
     }
@@ -147,6 +157,12 @@ public class ConfiguracionPartida extends JFrame {
         grupo.add(label, BorderLayout.NORTH);
         grupo.add(selector, BorderLayout.CENTER);
         return grupo;
+    }
+
+    private void cargarPartida(){
+        dispose();
+        vista.mostrar();
+        controlador.cargarPartida();
     }
 
     private void comenzarPartida() {
