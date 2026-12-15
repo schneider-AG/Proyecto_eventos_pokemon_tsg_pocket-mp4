@@ -32,8 +32,9 @@ public final class VistaConsola implements VistaJuego {
             System.out.println("\n=== POCKET TCG (Consola) ===");
             System.out.println("1. Nueva partida");
             System.out.println("2. Crear mazo personalizado");
+            System.out.println("3. Cargar partida");
             System.out.println("0. Salir");
-            int opcionMenu = leerEntero("Opción: ", 0, 2);
+            int opcionMenu = leerEntero("Opción: ", 0, 3);
             if (opcionMenu <= 0) return;
 
             if (opcionMenu == 2) {
@@ -41,23 +42,27 @@ public final class VistaConsola implements VistaJuego {
                 continue; // Vuelve al menú principal al terminar de guardar
             }
 
-        this.controlador = controlador;
-        System.out.println("=== Nueva partida ===");
-        String nombre1 = leerTexto("Nombre del jugador 1 (Q para cancelar): ");
-        if (nombre1 == null) 
-            return;
-        int mazo1 = elegirMazo("Jugador 1");
-        if (mazo1 < 1) 
-            return;
-        String nombre2 = leerTexto("Nombre del jugador 2 (Q para cancelar): ");
-        if (nombre2 == null) 
-            return;
-        int mazo2 = elegirMazo("Jugador 2");
-        if (mazo2 < 1) 
-            return;
+            estado = null;
+            if (opcionMenu == 3) {
+                controlador.cargarPartida();
+                partidaEnCurso = estado != null && !estado.isJuegoTerminado();
+                if (estado == null) continue; // La carga falló; vuelve al menú inicial.
+            } else {
+                System.out.println("=== Nueva partida ===");
+                String nombre1 = leerTexto("Nombre del jugador 1 (Q para cancelar): ");
+                if (nombre1 == null) continue;
+                int mazo1 = elegirMazo("Jugador 1");
+                if (mazo1 < 1) continue;
+                String nombre2 = leerTexto("Nombre del jugador 2 (Q para cancelar): ");
+                if (nombre2 == null) continue;
+                int mazo2 = elegirMazo("Jugador 2");
+                if (mazo2 < 1) continue;
 
-        partidaEnCurso = true;
-        controlador.iniciarPartida(nombre1, mazo1, nombre2, mazo2);
+                controlador.iniciarPartida(nombre1, mazo1, nombre2, mazo2);
+                partidaEnCurso = estado != null && !estado.isJuegoTerminado();
+                if (!partidaEnCurso) continue;
+            }
+
         while (partidaEnCurso && entrada.hasNextLine()) {
             mostrarMenuAcciones();
             int accion = leerEntero("Acción: ", 0, 8);
