@@ -1,10 +1,12 @@
 package vista;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 import controlador.ControladorJuego;
 import modelo.EstadoJuego;
+import modelo.Mazo;
 
 /** Vista de texto que solo consume snapshots y envía acciones al controlador. */
 public final class VistaConsola implements VistaJuego {
@@ -24,25 +26,45 @@ public final class VistaConsola implements VistaJuego {
 
     @Override
     public void iniciar(ControladorJuego controlador) {
+
+        this.controlador = controlador;
+        do {
+            System.out.println("\n=== POCKET TCG (Consola) ===");
+            System.out.println("1. Nueva partida");
+            System.out.println("2. Crear mazo personalizado");
+            System.out.println("0. Salir");
+            int opcionMenu = leerEntero("Opción: ", 0, 2);
+            if (opcionMenu <= 0) return;
+
+            if (opcionMenu == 2) {
+                crearMazoPersonalizado();
+                continue; // Vuelve al menú principal al terminar de guardar
+            }
+
         this.controlador = controlador;
         System.out.println("=== Nueva partida ===");
         String nombre1 = leerTexto("Nombre del jugador 1 (Q para cancelar): ");
-        if (nombre1 == null) return;
+        if (nombre1 == null) 
+            return;
         int mazo1 = elegirMazo("Jugador 1");
-        if (mazo1 < 1) return;
+        if (mazo1 < 1) 
+            return;
         String nombre2 = leerTexto("Nombre del jugador 2 (Q para cancelar): ");
-        if (nombre2 == null) return;
+        if (nombre2 == null) 
+            return;
         int mazo2 = elegirMazo("Jugador 2");
-        if (mazo2 < 1) return;
+        if (mazo2 < 1) 
+            return;
 
         partidaEnCurso = true;
         controlador.iniciarPartida(nombre1, mazo1, nombre2, mazo2);
         while (partidaEnCurso && entrada.hasNextLine()) {
             mostrarMenuAcciones();
-            int accion = leerEntero("Acción: ", 0, 6);
+            int accion = leerEntero("Acción: ", 0, 8);
             if (accion <= 0) return;
             ejecutarAccion(accion);
         }
+    }while (entrada.hasNextLine());
     }
 
     private int elegirMazo(String jugador) {
@@ -55,9 +77,11 @@ public final class VistaConsola implements VistaJuego {
     }
 
     private void mostrarMenuAcciones() {
-        System.out.println("\nAcciones: 1 jugar carta | 2 unir energía | 3 atacar | 4 retirar | 5 pasar turno | 6 rendirse | 0 salir");
+        System.out.println("\nAcciones: 1 jugar carta | 2 unir energía | 3 atacar | 4 retirar | 5 pasar turno | 6 rendirse | 7 Guardar | 8 Cargar |0 salir");
         if (estado != null) System.out.println("Acciones que permite el modelo: " + estado.getAccionesDisponibles());
     }
+
+    
 
     private void ejecutarAccion(int accion) {
         switch (accion) {
@@ -67,6 +91,8 @@ public final class VistaConsola implements VistaJuego {
             case 4 -> retirar();
             case 5 -> controlador.pasarTurno();
             case 6 -> controlador.rendirse();
+            case 7 -> controlador.guardarPartida();
+            case 8 -> controlador.cargarPartida();
             default -> mostrarError("Acción inválida.");
         }
     }
@@ -174,6 +200,40 @@ public final class VistaConsola implements VistaJuego {
         if (estado != null) return true;
         mostrarError("La partida todavía no está iniciada.");
         return false;
+    }
+
+    private void crearMazoPersonalizado() {
+        List<EstadoJuego.CartaVista> catalogo = controlador.getCatalogoCartas();
+        List<String> nombresSeleccionados = new ArrayList<>();
+
+        System.out.println("\n--- CATALOGO DE CARTAS ---");
+        for (int i = 0; i < catalogo.size(); i++) {
+            System.out.println((i + 1) + ". " + catalogo.get(i).getNombre());
+        }
+
+        System.out.println("\nIngresa el número de la carta para agregarla (0 para guardar y salir):");
+        while (nombresSeleccionados.size() < Mazo.TAMANO) {
+            int opcion = leerEntero("Carta (" + nombresSeleccionados.size() + "/" + Mazo.TAMANO + "): ", 0, catalogo.size());
+
+            if (opcion == 0) {
+                break;
+            }
+            if (opcion >= 1 && opcion <= catalogo.size()) {
+                String nombreCarta = catalogo.get(opcion - 1).getNombre();
+                nombresSeleccionados.add(nombreCarta);
+                System.out.println("Agregada: " + nombreCarta);
+            } else {
+                System.out.println("Número inválido.");
+            }
+        }
+
+        // Reutiliza exactamente el mismo método del controlador que usa la GUI
+        String error = controlador.guardarMazoPersonalizado(nombresSeleccionados);
+        if (error != null) {
+            System.out.println("Error al guardar el mazo: " + error);
+        } else {
+            System.out.println("¡Mazo personalizado guardado exitosamente!");
+        }
     }
 
     private String leerTexto(String mensaje) {

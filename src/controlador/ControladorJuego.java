@@ -1,6 +1,10 @@
 package controlador;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+
+import modelo.Carta;
 import modelo.CatalogoCartas;
 import modelo.EstadoJuego;
 import modelo.MotorJuego;
@@ -8,9 +12,17 @@ import modelo.Jugador;
 import modelo.Mazo;
 import modelo.ZonaEnergia;
 import modelo.excepciones.AccionNoPermitidaException;
+import modelo.excepciones.ArchivoCorruptoException;
+import modelo.excepciones.ArchivoNoEncontradoException;
+import modelo.excepciones.CartaDesconocidaException;
 import modelo.excepciones.EstadoJuegoInvalidoException;
 import modelo.excepciones.MazoInvalidoException;
+import modelo.excepciones.PersistenciaException;
+import persistencia.PersistenciaPartida;
+import persistencia.CargarPartida;
+import persistencia.GuardarMazo;
 import vista.VistaJuego;
+import persistencia.CargarMazo;
 
 /** Coordina las acciones del usuario y comunica a la vista snapshots de lectura. */
 public class ControladorJuego {
@@ -30,8 +42,8 @@ public class ControladorJuego {
     public void iniciarPartida(String nombre1, int mazo1, String nombre2, int mazo2) {
         try {
             CatalogoCartas catalogo = new CatalogoCartas();
-            Mazo m1 = catalogo.crearMazoPredefinido(mazo1);
-            Mazo m2 = catalogo.crearMazoPredefinido(mazo2);
+            Mazo m1 = crearMazo(catalogo, mazo1);
+            Mazo m2 = crearMazo(catalogo, mazo2);
             if (m1 == null || m2 == null) {
                 vista.mostrarError("Selecciona un mazo válido para cada jugador.");
                 return;
@@ -55,6 +67,46 @@ public class ControladorJuego {
             return;
         }
         actualizarVista();
+    }
+
+
+    public void guardarPartida() {
+    if (juego == null) {
+        vista.mostrarError("No hay una partida en curso para guardar.");
+        return;
+    }
+    try {
+        new PersistenciaPartida().guardar(juego);
+        vista.mostrarMensaje("Partida guardada.");
+    } catch (PersistenciaException ex) {
+        vista.mostrarError(ex.getMessage());
+    }
+}
+
+    public void cargarPartida() {
+        MotorJuego cargado;                       // variable local
+        try {
+            cargado = new CargarPartida().cargar();
+        } catch (ArchivoNoEncontradoException ex) {
+            vista.mostrarError("No hay ninguna partida guardada.");
+            return;
+        } catch (ArchivoCorruptoException ex) {
+            vista.mostrarError("El archivo está dañado: " + ex.getMessage());
+            return;
+        } catch (CartaDesconocidaException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
+        } catch (PersistenciaException ex) {
+            vista.mostrarError(ex.getMessage());
+            return;
+        } catch (MazoInvalidoException | EstadoJuegoInvalidoException ex) {
+            vista.mostrarError("La partida guardada es inconsistente: " + ex.getMessage());
+            return;
+        }
+        juego = cargado;                          // solo si todo salió bien
+        finAnunciado = false;
+        actualizarVista();
+        if (juego.debeReemplazarActivo()) vista.solicitarReemplazoActivo();
     }
 
     public void actualizarVista() {
@@ -220,4 +272,46 @@ public class ControladorJuego {
         var banca = jugador.getBanca();
         return indiceBanca >= 0 && indiceBanca < banca.size() ? banca.get(indiceBanca) : null;
     }
+
+public List<EstadoJuego.CartaVista> getCatalogoCartas() {
+    List<Carta> todas = new CatalogoCartas().getTodasLasCartas();
+    List<EstadoJuego.CartaVista> vistas = new ArrayList<>();
+    for (int i = 0; i < todas.size(); i++) {
+        vistas.add(new EstadoJuego.CartaVista(todas.get(i), i));
+    }
+    return vistas;
 }
+
+/** Devuelve null si el mazo es válido, o el mensaje de error (mismo patrón del resto del proyecto). */
+    public String guardarMazoPersonalizado(List<String> nombres) {
+        try {
+            CatalogoCartas catalogoCartas = new CatalogoCartas();
+            Mazo nuevoMazo = catalogoCartas.crearMazoPersonalizado(nombres);
+            GuardarMazo persistencia = new GuardarMazo();
+            persistencia.guardarMazo(nuevoMazo);
+
+            return null;
+        } catch (MazoInvalidoException | PersistenciaException | IOException ex) {
+            return ex.getMessage();
+        }
+    }
+
+    private Mazo crearMazo(CatalogoCartas catalogo, int opcion) throws MazoInvalidoException {
+            if (opcion == 4) {
+                try {
+                    CargarMazo persistencia = new CargarMazo();
+                    List<String> nombres = persistencia.leerMazo();
+
+                    if (nombres == null || nombres.isEmpty()) {
+                        throw new MazoInvalidoException("Aún no has creado un mazo personalizado.");
+                    }
+
+                    return catalogo.crearMazoPersonalizado(nombres);
+
+                } catch (PersistenciaException ex) {
+                    throw new MazoInvalidoException("Aún no has creado un mazo personalizado.");
+                }
+            }
+            return catalogo.crearMazoPredefinido(opcion);
+        }
+    }

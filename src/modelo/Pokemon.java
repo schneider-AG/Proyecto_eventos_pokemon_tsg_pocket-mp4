@@ -2,6 +2,8 @@ package modelo;
 import java.util.ArrayList;
 import java.util.List;
 
+import modelo.excepciones.EstadoJuegoInvalidoException;
+
 public abstract class Pokemon extends Carta{
     private TipoEnergia tipo;
     private short psMaximo, psActual;
@@ -157,6 +159,17 @@ public abstract class Pokemon extends Carta{
 
     public void setTurnoUltimaEvolucion(int turnoUltimaEvolucion) {
         this.turnoUltimaEvolucion = turnoUltimaEvolucion;
+    }
+
+    public void restaurarEstado(int ps, List<TipoEnergia> energias, int turnoEntrada, int turnoUltimaEvolucion)
+    throws EstadoJuegoInvalidoException {
+        if (ps < 0 || ps > psMaximo) throw new EstadoJuegoInvalidoException("PS inválidos para " + getNombre());
+        // validar energias != null y sin null dentro
+            this.psActual = (short) ps;
+            this.energias.clear();
+            this.energias.addAll(energias);
+            this.turnoEntrada = turnoEntrada;
+            this.turnoUltimaEvolucion = turnoUltimaEvolucion;
     }
 
 }

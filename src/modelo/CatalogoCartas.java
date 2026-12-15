@@ -1,9 +1,22 @@
 package modelo;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import modelo.excepciones.CartaDesconocidaException;
 import modelo.excepciones.MazoInvalidoException;
 
 public class CatalogoCartas {
+
+    private final Map<String, Supplier<Carta>> fabricas = new HashMap<>();
+
+
+    public Carta crearCartaPorNombre(String nombre) throws CartaDesconocidaException {
+        Supplier<Carta> fabrica = fabricas.get(nombre);
+        if (fabrica == null) throw new CartaDesconocidaException("Carta desconocida: '" + nombre + "'.");
+        return fabrica.get();
+    }
 
     public Mazo crearMazoPredefinido(int opcion) throws MazoInvalidoException {
         List<TipoEnergia> tipoEnergia = new ArrayList<>();
@@ -29,6 +42,7 @@ public class CatalogoCartas {
         nombres.add("Mazo Fuego/Agua");
         nombres.add("Mazo Eléctrico/Psíquico");
         nombres.add("Mazo Campeones de Gimnasio");
+        nombres.add("Mazo Personalizado");
         return nombres;
     }
 
@@ -75,24 +89,108 @@ public class CatalogoCartas {
 
 
     private List<Carta> armarMazoCampeones() {
-    List<Carta> cartas = new ArrayList<>();
-    for (int i = 0; i < 2; i++) {
-        cartas.add(crearPikachu());
+        List<Carta> cartas = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            cartas.add(crearPikachu());
+            cartas.add(crearCharmander());
+            cartas.add(crearJigglypuff());
+            cartas.add(crearMewtwoEx());
+            cartas.add(new InvestigacionDelProfesor());
+            cartas.add(new Pocion());
+            cartas.add(new PokeBall());
+        }
+        cartas.add(crearRaichu());
+        cartas.add(crearCharmeleon());
+        cartas.add(crearWigglytuff());
+        cartas.add(crearZapdosEx());
+        cartas.add(new Misty());
+        cartas.add(new TurboVelocidad());
+        return cartas;
+    }
+
+    /** Una copia de cada carta distinta del juego, para el editor. */
+    public List<Carta> getTodasLasCartas() {
+        List<Carta> cartas = new ArrayList<>();
         cartas.add(crearCharmander());
+        cartas.add(crearCharmeleon());
+        cartas.add(crearCharizard());
+        cartas.add(crearSquirtle());
+        cartas.add(crearWartortle());
+        cartas.add(crearBlastoise());
+        cartas.add(crearMagikarp());
+        cartas.add(crearGyarados());
+        cartas.add(crearPikachu());
+        cartas.add(crearRaichu());
         cartas.add(crearJigglypuff());
+        cartas.add(crearWigglytuff());
+        cartas.add(crearSnorlax());
         cartas.add(crearMewtwoEx());
+        cartas.add(crearZapdosEx());
+        cartas.add(crearMoltresEx());
+        cartas.add(crearArticunoEx());
         cartas.add(new InvestigacionDelProfesor());
         cartas.add(new Pocion());
         cartas.add(new PokeBall());
+        cartas.add(new Misty());
+        cartas.add(new TurboVelocidad());
+        return cartas;
     }
-    cartas.add(crearRaichu());
-    cartas.add(crearCharmeleon());
-    cartas.add(crearWigglytuff());
-    cartas.add(crearZapdosEx());
-    cartas.add(new Misty());
-    cartas.add(new TurboVelocidad());
-    return cartas;
-}
+
+    public Mazo crearMazoPersonalizado(List<String> nombres) throws MazoInvalidoException {
+        if (nombres == null || nombres.isEmpty()) {
+            throw new MazoInvalidoException("No hay cartas en el mazo.");
+        }
+        
+        List<Carta> cartas = new ArrayList<>();
+        
+        for (String nombre : nombres) {
+            try {
+                // Crea SOLO la instancia de la carta solicitada y valida si existe
+                cartas.add(crearCarta(nombre));
+            } catch (CartaDesconocidaException e) {
+                throw new MazoInvalidoException(e.getMessage());
+            }
+        }
+        
+        return new Mazo(cartas, null); // null: Mazo calcula los tipos de energía por defecto
+    }
+
+    public Carta crearCarta(String nombre) throws CartaDesconocidaException {
+        if (nombre == null || nombre.isBlank()) {
+            throw new CartaDesconocidaException("El nombre de la carta está vacío.");
+        }
+        return switch (nombre) {
+            // Pokémon básicos
+            case "Charmander"  -> crearCharmander();
+            case "Squirtle"    -> crearSquirtle();
+            case "Magikarp"    -> crearMagikarp();
+            case "Pikachu"     -> crearPikachu();
+            case "Jigglypuff"  -> crearJigglypuff();
+            case "Snorlax"     -> crearSnorlax();
+            // Pokémon ex
+            case "Moltres ex"  -> crearMoltresEx();
+            case "Articuno ex" -> crearArticunoEx();
+            case "Mewtwo ex"   -> crearMewtwoEx();
+            case "Zapdos ex"   -> crearZapdosEx();
+            // Fase 1
+            case "Charmeleon"  -> crearCharmeleon();
+            case "Wartortle"   -> crearWartortle();
+            case "Gyarados"    -> crearGyarados();
+            case "Raichu"      -> crearRaichu();
+            case "Wigglytuff"  -> crearWigglytuff();
+            // Fase 2
+            case "Charizard"   -> crearCharizard();
+            case "Blastoise"   -> crearBlastoise();
+            // Entrenadores
+            case "Poke Ball"                  -> new PokeBall();
+            case "Investigacion del Profesor" -> new InvestigacionDelProfesor();
+            case "Pocion"                     -> new Pocion();
+            case "Misty"                      -> new Misty();
+            case "Turbo Velocidad"            -> new TurboVelocidad();
+            default -> throw new CartaDesconocidaException(
+                "La carta '" + nombre + "' no existe en el catálogo.");
+        };
+    }
 
 private PokemonFase1 crearRaichu() {
     PokemonFase1 p = new PokemonFase1(

@@ -1,0 +1,40 @@
+PARTIDA_V1
+turno=3
+[JUGADOR1]
+nombre=fghj
+premios=0
+turnosJugados=2
+turnoGlobal=1
+yaAtaco=false
+puedeAtacar=true
+energiaUsada=false
+soporteUsado=false
+turboVelocidadUsado=true
+yaRetiro=false
+energiaActual=AGUA
+tiposPosibles=FUEGO,AGUA,ELECTRICO
+tiposEnergiaMazo=FUEGO,AGUA,ELECTRICO
+mano=Charmeleon,Gyarados,Investigacion del Profesor,Wigglytuff
+mazoComposicion=Wartortle,1;Jigglypuff,1;Raichu,1;Charizard,1;Charmander,1;Charmeleon,1;Squirtle,1;Pocion,2;Wigglytuff,1;Snorlax,1;Pikachu,1;Gyarados,1;Magikarp,1;Turbo Velocidad,2;Poke Ball,2;Investigacion del Profesor,2
+mazoRestante=Turbo Velocidad,Pikachu,Snorlax,Squirtle,Wartortle,Charmander,Investigacion del Profesor,Poke Ball,Jigglypuff,Pocion,Charizard,Raichu,Poke Ball,Pocion
+activo=Magikarp;30;;1;-1
+bancaCantidad=0
+[JUGADOR2]
+nombre=tyuio
+premios=0
+turnosJugados=1
+turnoGlobal=0
+yaAtaco=false
+puedeAtacar=true
+energiaUsada=false
+soporteUsado=false
+turboVelocidadUsado=false
+yaRetiro=false
+energiaActual=NINGUNO
+tiposPosibles=FUEGO,AGUA,ELECTRICO
+tiposEnergiaMazo=FUEGO,AGUA,ELECTRICO
+mano=Wigglytuff,Poke Ball,Poke Ball,Squirtle
+mazoComposicion=Wartortle,1;Jigglypuff,1;Raichu,1;Charizard,1;Charmander,1;Charmeleon,1;Squirtle,1;Pocion,2;Wigglytuff,1;Snorlax,1;Pikachu,1;Gyarados,1;Magikarp,1;Turbo Velocidad,2;Poke Ball,2;Investigacion del Profesor,2
+mazoRestante=Charizard,Charmeleon,Gyarados,Wartortle,Turbo Velocidad,Snorlax,Charmander,Jigglypuff,Investigacion del Profesor,Magikarp,Turbo Velocidad,Pocion,Raichu,Pocion,Investigacion del Profesor
+activo=Pikachu;60;;1;-1
+bancaCantidad=0
